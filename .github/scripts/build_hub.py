@@ -25,7 +25,7 @@ USER = os.environ.get("HUB_USER", "yuchen0614")
 HUB_REPO = os.environ.get("HUB_REPO", f"{USER}.github.io")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 API = "https://api.github.com"
-PAGES_ROOT = f"https://{USER}.github.io"
+PAGES_ROOT = f"https://{USER.lower()}.github.io"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 TPE = timezone(timedelta(hours=8))
@@ -396,20 +396,20 @@ def render(items) -> str:
       <span><b id="total">{len(items)}</b>個專案</span>
       <span><b>{count['study']}</b>課程複習</span>
       <span><b>{count['tool']}</b>工具與實驗</span>
-      <span>最後更新 {now}（台北時間）</span>
+      <span>每 4 小時自動同步</span>
     </div>
     <div class="toolbar">
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="搜尋專案、主題或關鍵字…" autocomplete="off">
       </div>
-      <a class="gh-link" href="https://github.com/{USER}" target="_blank" rel="noopener">GitHub @{USER} ↗</a>
+      <a class="gh-link" href="https://github.com/{USER.lower()}" target="_blank" rel="noopener">GitHub @{USER.lower()} ↗</a>
     </div>
   </header>
 {''.join(sections)}
   <footer>
     <span>由 GitHub Actions 自動產生 · 加入新網站後最慢 4 小時內自動收錄</span>
-    <a href="https://github.com/{USER}/{HUB_REPO}" target="_blank" rel="noopener">原始碼</a>
+    <a href="https://github.com/{USER.lower()}/{HUB_REPO}" target="_blank" rel="noopener">原始碼</a>
   </footer>
 </div>
 <script>
