@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Yuchen 的專案總站：所有課程複習網站與工具實驗室的入口。">
+<title>專案總站 · yuchen0614</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --bg-soft: #ffffff;
+    --fg: #14181f;
+    --muted: #5c6675;
+    --line: #e3e7ec;
+    --accent: #2f6fed;
+    --accent-soft: #e9f0ff;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --bg-soft: #151b23;
+      --fg: #e8edf3;
+      --muted: #8b98a9;
+      --line: #232b36;
+      --accent: #6ea0ff;
+      --accent-soft: #182440;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 72px; }
+  header.hero {
+    padding: 64px 0 28px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: .04em;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .eyebrow .pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent); animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(47,111,237,.45); }
+    70% { box-shadow: 0 0 0 8px rgba(47,111,237,0); }
+    100% { box-shadow: 0 0 0 0 rgba(47,111,237,0); }
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 46px); line-height: 1.2; margin: 18px 0 10px;
+    letter-spacing: -.02em;
+  }
+  .lede { color: var(--muted); font-size: 16px; max-width: 62ch; margin: 0; }
+  .stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 22px; font-size: 14px; color: var(--muted); }
+  .stats b { color: var(--fg); font-size: 20px; margin-right: 4px; }
+  .toolbar {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    margin: 26px 0 8px;
+  }
+  .search {
+    flex: 1; min-width: 220px; position: relative;
+  }
+  .search input {
+    width: 100%; padding: 12px 14px 12px 40px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg-soft); color: var(--fg);
+    font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; opacity: .5; }
+  .gh-link {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft);
+    color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 600;
+    transition: border-color .15s, transform .15s;
+  }
+  .gh-link:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .group { margin-top: 38px; }
+  .group-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 14px; }
+  .group-head h2 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  .group-head .count {
+    font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+    padding: 2px 8px; border-radius: 999px; vertical-align: 2px; margin-left: 6px;
+  }
+  .group-head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .card {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; text-decoration: none; color: inherit; box-shadow: var(--shadow);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    position: relative; overflow: hidden;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0; transition: opacity .18s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card:hover::after { opacity: 1; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .icon {
+    width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px;
+    border-radius: 12px; background: var(--accent-soft);
+  }
+  .arrow { color: var(--muted); font-size: 18px; transition: transform .18s, color .18s; }
+  .card:hover .arrow { transform: translate(2px, -2px); color: var(--accent); }
+  .card h3 { margin: 6px 0 0; font-size: 17px; line-height: 1.4; letter-spacing: -.005em; }
+  .card p { margin: 0; color: var(--muted); font-size: 13.5px; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
+  .tag {
+    font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    padding: 1px 7px; border-radius: 999px;
+  }
+  .meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--muted);
+  }
+  .meta .repo { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: .85;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta .right { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 4px; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .hidden { display: none !important; }
+  footer {
+    margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow"><span class="pulse"></span>自動同步 · GitHub Pages</span>
+    <h1>專案總站</h1>
+    <p class="lede">這裡收錄我放在 GitHub 上的所有互動網站：課程複習、題庫、實驗室與小工具。每當新增一個帶網站的專案，這個總站就會自動把它加進來。</p>
+    <div class="stats">
+      <span><b id="total">10</b>個專案</span>
+      <span><b>6</b>課程複習</span>
+      <span><b>4</b>工具與實驗</span>
+      <span>最後更新 2026/12/18 14:48（台北時間）</span>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜尋專案、主題或關鍵字…" autocomplete="off">
+      </div>
+      <a class="gh-link" href="https://github.com/yuchen0614" target="_blank" rel="noopener">GitHub @yuchen0614 ↗</a>
+    </div>
+  </header>
+
+    <section class="group" data-group="study">
+      <div class="group-head">
+        <div>
+          <h2>課程複習 <span class="count">6</span></h2>
+          <p>考試衝刺、互動筆記與題庫</p>
+        </div>
+      </div>
+      <div class="grid" id="grid-study">
+        <a class="card" href="https://yuchen0614.github.io/em-ch4-electrostatics/" target="_blank" rel="noopener" data-search="電磁學 ch.4 靜電學 ｜ 複習總站 em-ch4-electrostatics em ch.4 electrostatics - exam review notes ">
+          <div class="card-top">
+            <span class="icon">⚡</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>電磁學 Ch.4 靜電學 ｜ 複習總站</h3>
+          <p>EM Ch.4 Electrostatics - exam review notes</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">em-ch4-electrostatics</span>
+            <span class="right"><span class="dot"></span>HTML<span class="date">更新 2026/12/18</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/engineering-math-notes/" target="_blank" rel="noopener" data-search="工數期末 // 作戰室 · 1151 工程數學(一) engineering-math-notes 1151 工程數學(一) 期末複習作戰室 engineering-mathematics handwriting-notes katex study-notes">
+          <div class="card-top">
+            <span class="icon">🧮</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>工數期末 // 作戰室 · 1151 工程數學(一)</h3>
+          <p>1151 工程數學(一) 期末複習作戰室</p>
+          <div class="tags"><span class="tag">engineering-mathematics</span><span class="tag">handwriting-notes</span><span class="tag">katex</span><span class="tag">study-notes</span></div>
+          <div class="meta">
+            <span class="repo">engineering-math-notes</span>
+            <span class="right"><span class="dot"></span>HTML<span class="date">更新 2026/12/18</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/color-engineering-final/" target="_blank" rel="noopener" data-search="色彩工程學 · 期末衝刺站 | color engineering color-engineering-final 逢甲光電 1151 色彩工程學期末複習站：光度學、色覺、色彩體系、cie 色度圖、lab/δe、srgb 與色彩再現。含 xy 色度圖實驗室、δe 計算器、110 題題庫與記憶卡。 ">
+          <div class="card-top">
+            <span class="icon">🎨</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>色彩工程學 · 期末衝刺站 | Color Engineering</h3>
+          <p>逢甲光電 1151 色彩工程學期末複習站：光度學、色覺、色彩體系、CIE 色度圖、Lab/ΔE、sRGB 與色彩再現。含 xy 色度圖實驗室、ΔE 計算器、110 題題庫與記憶卡。</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">color-engineering-final</span>
+            <span class="right"><span class="dot"></span>Python<span class="date">更新 2026/12/15</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/csharp-final-study/" target="_blank" rel="noopener" data-search="c# 期末衝刺 · 1151 程式語言 csharp-final-study c# 程式語言期末衝刺：互動學習網站 ">
+          <div class="card-top">
+            <span class="icon">💻</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>C# 期末衝刺 · 1151 程式語言</h3>
+          <p>C# 程式語言期末衝刺：互動學習網站</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">csharp-final-study</span>
+            <span class="right"><span class="dot"></span>JavaScript<span class="date">更新 2026/12/02</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/ode-midterm-interactive/" target="_blank" rel="noopener" data-search="ode 期中考互動學習站 · 常微分方程 ordinary differential equations ode-midterm-interactive 常微分方程期中考互動學習站：基本觀念、可分離、正合、一階線性、二階齊次、常係數、euler–cauchy、存在唯一性。中英對照、逐步詳解例題、方向場實驗室、題庫與單字卡。 ">
+          <div class="card-top">
+            <span class="icon">📐</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>ODE 期中考互動學習站 · 常微分方程 Ordinary Differential Equations</h3>
+          <p>常微分方程期中考互動學習站：基本觀念、可分離、正合、一階線性、二階齊次、常係數、Euler–Cauchy、存在唯一性。中英對照、逐步詳解例題、方向場實驗室、題庫與單字卡。</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">ode-midterm-interactive</span>
+            <span class="right"><span class="dot"></span>JavaScript<span class="date">更新 2026/11/24</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/modern-physics-midterm/" target="_blank" rel="noopener" data-search="近代物理期中考 總複習 ｜ ch1–ch6 modern-physics-midterm 逢甲大學近代物理期中考總複習：相對論、光的粒子性、物質波、原子結構、量子力學、氫原子量子理論。含觀念講解、公式卡、例題詳解、互動實驗室、104 題練習測驗、閃卡與 a4 筆記。 ">
+          <div class="card-top">
+            <span class="icon">📐</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>近代物理期中考 總複習 ｜ Ch1–Ch6</h3>
+          <p>逢甲大學近代物理期中考總複習：相對論、光的粒子性、物質波、原子結構、量子力學、氫原子量子理論。含觀念講解、公式卡、例題詳解、互動實驗室、104 題練習測驗、閃卡與 A4 筆記。</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">modern-physics-midterm</span>
+            <span class="right"><span class="dot"></span>JavaScript<span class="date">更新 2026/10/28</span></span>
+          </div>
+        </a>
+      </div>
+    </section>
+    <section class="group" data-group="tool">
+      <div class="group-head">
+        <div>
+          <h2>工具與實驗 <span class="count">4</span></h2>
+          <p>計算、監測與模型實驗室</p>
+        </div>
+      </div>
+      <div class="grid" id="grid-tool">
+        <a class="card" href="https://yuchen0614.github.io/crypto-sentinel/" target="_blank" rel="noopener" data-search="crypto sentinel · 加密貨幣即時監控與聰明錢追蹤 crypto-sentinel 即時加密貨幣市場監控：全市場掃描、訂單簿深度追蹤、巨鯨大額成交、持倉異常偵測與聰明錢流向分析。 ">
+          <div class="card-top">
+            <span class="icon">📈</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>CRYPTO SENTINEL · 加密貨幣即時監控與聰明錢追蹤</h3>
+          <p>即時加密貨幣市場監控：全市場掃描、訂單簿深度追蹤、巨鯨大額成交、持倉異常偵測與聰明錢流向分析。</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">crypto-sentinel</span>
+            <span class="right"><span class="dot"></span>JavaScript<span class="date">更新 2026/12/18</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/h2-solid-model/" target="_blank" rel="noopener" data-search="太陽能固態儲氫輔熱模組 · 平頂屋頂情境 3d｜c-07 h2-solid-model 3d interactive model for 2026 green life design competition ">
+          <div class="card-top">
+            <span class="icon">📐</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>太陽能固態儲氫輔熱模組 · 平頂屋頂情境 3D｜C-07</h3>
+          <p>3D interactive model for 2026 green life design competition</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">h2-solid-model</span>
+            <span class="right"><span class="dot"></span>HTML<span class="date">更新 2026/12/04</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/guitar-lab/" target="_blank" rel="noopener" data-search="吉他實驗室 guitar lab guitar-lab 和弦辨識、段落與歌詞分析、樂理練習、solo 六線譜生成 — 全部在你的瀏覽器完成，音檔不上傳。 ">
+          <div class="card-top">
+            <span class="icon">🎸</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>吉他實驗室 Guitar Lab</h3>
+          <p>和弦辨識、段落與歌詞分析、樂理練習、Solo 六線譜生成 — 全部在你的瀏覽器完成，音檔不上傳。</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">guitar-lab</span>
+            <span class="right"><span class="dot"></span>JavaScript<span class="date">更新 2026/11/29</span></span>
+          </div>
+        </a>
+
+        <a class="card" href="https://yuchen0614.github.io/dca-lab/" target="_blank" rel="noopener" data-search="dca lab · 加密貨幣／美股定期定額回測實驗室 dca-lab 設定金額、頻率與期間，用真實日線資料回測加密貨幣與美股／etf 的定期定額（dca）：年化報酬、最大回撤、波動、夏普、與單筆投入對照、買入價位分布、任意起點的結果分布。 ">
+          <div class="card-top">
+            <span class="icon">📈</span>
+            <span class="arrow">↗</span>
+          </div>
+          <h3>DCA LAB · 加密貨幣／美股定期定額回測實驗室</h3>
+          <p>設定金額、頻率與期間，用真實日線資料回測加密貨幣與美股／ETF 的定期定額（DCA）：年化報酬、最大回撤、波動、夏普、與單筆投入對照、買入價位分布、任意起點的結果分布。</p>
+          <div class="tags"></div>
+          <div class="meta">
+            <span class="repo">dca-lab</span>
+            <span class="right"><span class="dot"></span>JavaScript<span class="date">更新 2026/11/02</span></span>
+          </div>
+        </a>
+      </div>
+    </section>
+  <footer>
+    <span>由 GitHub Actions 自動產生 · 加入新網站後最慢 4 小時內自動收錄</span>
+    <a href="https://github.com/yuchen0614/yuchen0614.github.io" target="_blank" rel="noopener">原始碼</a>
+  </footer>
+</div>
+<script>
+  const q = document.getElementById('q');
+  const cards = [...document.querySelectorAll('.card')];
+  const groups = [...document.querySelectorAll('.group')];
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    cards.forEach(c => c.classList.toggle('hidden', v && !c.dataset.search.includes(v)));
+    groups.forEach(g => {
+      const visible = [...g.querySelectorAll('.card')].filter(c => !c.classList.contains('hidden')).length;
+      g.classList.toggle('hidden', visible === 0);
+    });
+  });
+</script>
+</body>
+</html>
