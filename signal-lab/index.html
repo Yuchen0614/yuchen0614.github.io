@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Lab · 報單實驗室（驗證優先）</title>
+<meta name="description" content="BTC/ETH/SOL 4h 策略訊號、樣本外回測驗證與倉位計算器。先驗證、再報單；不保證獲利。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <h1>Signal Lab <span>報單實驗室</span></h1>
+  <p class="tagline">先驗證、再報單。策略沒通過樣本外回測，就不發真實訊號。</p>
+  <p id="modeBadge" class="badge">讀取回測結果中…</p>
+</header>
+
+<main>
+<section id="signals">
+  <h2>目前訊號（BTC / ETH / SOL · 4h）</h2>
+  <p class="hint">即時抓 OKX 永續合約 K 線，在你的瀏覽器裡計算。抓不到資料時會誠實顯示無法連線，不會造假數字。</p>
+  <div id="signalGrid" class="grid"><p>載入中…</p></div>
+  <p class="hint" id="signalTime"></p>
+</section>
+
+<section id="paper">
+  <h2>紙上交易追蹤（Donchian）</h2>
+  <p class="hint">出現 Donchian 突破訊號時，自動在你的瀏覽器記一筆紙上單（進場價、2×ATR 停損、2R 參考目標），
+  之後每次開站用最新 4h K 線檢查出場（停損 / 達 2R / 反向 10 通道）。紀錄只存在這台裝置的瀏覽器，不上傳、不下真實單。
+  累積到 30 筆已平倉後看期望值：轉負就依停用條件停手檢討。</p>
+  <div id="paperStats"><p>載入中…</p></div>
+  <div id="paperTable"></div>
+  <p class="hint"><button id="paperClear" type="button">清除紙上紀錄</button></p>
+</section>
+
+<section id="backtest">
+  <h2>回測驗證（樣本內 / 樣本外）</h2>
+  <p class="hint" id="btMeta">載入中…</p>
+  <div id="btTable"></div>
+  <p class="hint">通過門檻：樣本外交易數 ≥ 30、期望值 &gt; 0R、獲利因子 &gt; 1。
+  已扣手續費（每邊 0.05%）、滑價（每邊 0.05%）與資金費率估計（每 8 小時 0.01%，一律視為成本）。
+  過去績效不代表未來；樣本外為正也只是「值得紙上交易驗證」，不是獲利保證。</p>
+</section>
+
+<section id="rules">
+  <h2>策略規則</h2>
+  <ul>
+    <li><strong>Donchian 20 突破</strong>：4h 收盤突破前 20 根高點做多、跌破前 20 根低點做空；反向 10 根通道或 2×ATR 停損出場。</li>
+    <li><strong>EMA 20/50 趨勢跟隨</strong>：快線上穿慢線做多、下穿做空；3×ATR 移動停損，反向交叉出場。</li>
+    <li><strong>RSI 14 均值回歸</strong>：RSI &lt; 30 做多、&gt; 70 做空，回到 50 出場，2×ATR 停損。</li>
+  </ul>
+  <p class="hint">標的只用 BTC、ETH、SOL（流動性好、滑價低）。種類建議：USDT 永續合約、低槓桿；
+  槓桿由倉位計算器算出，總曝險上限為本金 3 倍。</p>
+</section>
+
+<section id="calculator">
+  <h2>倉位計算器</h2>
+  <p>順序是<strong>先定每單風險、再算倉位</strong>；槓桿是算出來的結果，不是先定的目標。
+  停損越近，倉位可以越大；停損越遠，倉位自動變小——每單最多虧的錢不變。</p>
+  <div class="calc">
+    <label>初始金額（USDT）<input id="cap" type="number" value="1000" min="10" step="10"></label>
+    <label>每單風險 <span id="riskVal">1.00%</span>
+      <input id="risk" type="range" min="0.25" max="2" step="0.25" value="1"></label>
+    <label>停損距離（% 價格）<input id="stop" type="number" value="4" min="0.1" max="50" step="0.1"></label>
+    <label>進場價（選填，算數量）<input id="price" type="number" placeholder="例如 45000"></label>
+  </div>
+  <div id="calcOut" class="calc-out"></div>
+</section>
+
+<section id="risk">
+  <h2>風險揭露與停用條件</h2>
+  <ul>
+    <li>本網站是研究與紙上交易工具，<strong>不保證獲利</strong>，不是投資建議。加密貨幣波動極大，合約交易可能虧損全部本金。</li>
+    <li><strong>熔斷</strong>：累計虧損達 6R 或本金 10%（先到者），立即停手檢討，不加碼攤平。</li>
+    <li><strong>策略停用（kill criteria）</strong>：實盤/紙上交易最近 30 筆期望值轉負、或回撤超過回測最大回撤的 1.5 倍、或市場結構改變（如流動性消失），停用該策略並重新驗證。</li>
+    <li>高風險高報酬的前提是期望值為正。期望值為負時，槓桿只會加速歸零；倉位控管不能把負期望值變正。</li>
+  </ul>
+</section>
+</main>
+<footer><p>Signal Lab · 資料來源 OKX 公開 API · 回測腳本可重跑（見 README）</p></footer>
+<script src="js/calc.js"></script>
+<script src="js/paper.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
