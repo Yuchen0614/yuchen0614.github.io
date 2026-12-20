@@ -81,7 +81,7 @@ function signalCard(coin, bars) {
     fmt(2 * a / last[4] * 100, 2) + '%）</p></div>';
 }
 Promise.all(COINS.map(function (coin) {
-  var url = 'https://www.okx.com/api/v5/market/history-candles?instId=' + coin + '-USDT-SWAP&bar=4H&limit=100';
+  var url = 'https://www.okx.com/api/v5/market/history-candles?instId=' + coin + '-USDT-SWAP&bar=4H&limit=300';
   return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.data || !d.data.length) throw new Error('無資料');
     var bars = d.data.filter(function (c) { return c[8] === '1'; })
@@ -101,26 +101,11 @@ Promise.all(COINS.map(function (coin) {
 function updatePaper(results) {
   var P = window.SignalPaper;
   var trades = P.load(window.localStorage);
+  var since = P.loadCleared(window.localStorage);
   results.forEach(function (r) {
     if (!r.bars || r.bars.length < 22) return;
-    var bars = r.bars, last = bars[bars.length - 1];
-    var prev20 = bars.slice(-21, -1), prev10 = bars.slice(-11, -1);
-    var hi20 = Math.max.apply(null, prev20.map(function (b) { return b[2]; }));
-    var lo20 = Math.min.apply(null, prev20.map(function (b) { return b[3]; }));
-    var hi10 = Math.max.apply(null, prev10.map(function (b) { return b[2]; }));
-    var lo10 = Math.min.apply(null, prev10.map(function (b) { return b[3]; }));
-    // 先檢查既有持倉出場
-    trades.forEach(function (t) {
-      if (t.coin === r.coin && t.status === 'open') {
-        P.evaluate(t, last, t.dir > 0 ? lo10 : hi10);
-      }
-    });
-    // 有新突破且該幣無持倉 → 記一筆紙上單
-    var don = last[4] > hi20 ? 1 : (last[4] < lo20 ? -1 : 0);
-    var hasOpen = trades.some(function (t) { return t.coin === r.coin && t.status === 'open'; });
-    if (don !== 0 && !hasOpen) {
-      trades.push(P.openTrade(r.coin, don, last[4], atr(bars, 14), last[0]));
-    }
+    // 回填最近 30 天（180 根 4h）錯過的訊號並逐根判定出場；規則與即時訊號相同、自動去重
+    P.backfill(trades, r.coin, r.bars, { windowBars: 180, since: since });
   });
   P.save(window.localStorage, trades);
   renderPaper(trades);
@@ -136,7 +121,7 @@ function renderPaper(trades) {
         (st.last30ExpectancyR < 0 ? ' <span class="sig short">（轉負：依停用條件停手檢討）</span>' : '') : '') : '') +
     '</p>';
   if (!trades.length) {
-    $('paperTable').innerHTML = '<p class="hint">目前還沒有紙上單。等 Donchian 突破訊號出現、你開著這個站時，會自動記第一筆。</p>';
+    $('paperTable').innerHTML = '<p class="hint">目前還沒有紙上單。開站時會自動回填最近 30 天的 Donchian 突破訊號，之後的新訊號也會自動記錄。</p>';
     return;
   }
   var rows = trades.slice().reverse().slice(0, 30).map(function (t) {
@@ -153,7 +138,7 @@ function renderPaper(trades) {
 }
 $('paperClear').addEventListener('click', function () {
   if (window.confirm('確定清除全部紙上交易紀錄？')) {
-    window.SignalPaper.save(window.localStorage, []);
+    window.SignalPaper.clear(window.localStorage);
     renderPaper([]);
   }
 });

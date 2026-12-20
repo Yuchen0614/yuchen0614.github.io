@@ -58,6 +58,61 @@
     };
   }
 
+  /* ATR(14)：與 app.js 即時訊號相同算法（最近 14 根 True Range 簡單平均） */
+  function atr14(bars, endIdx) {
+    var s = 0;
+    for (var i = endIdx - 13; i <= endIdx; i++) {
+      var pc = bars[i - 1][4];
+      s += Math.max(bars[i][2] - bars[i][3], Math.abs(bars[i][2] - pc), Math.abs(bars[i][3] - pc)) / 14;
+    }
+    return s;
+  }
+
+  /* 回填：逐根掃描最近 windowBars 根已收完 4h K 線（預設 180 根＝30 天），
+     用與即時訊號完全相同的規則補記錯過的 Donchian 20 紙上單：
+     - 收盤突破前 20 根高/低點 → 進場，停損 2×ATR(14)，目標 2R
+     - 同幣同時最多一筆持倉；先判定既有持倉出場（停損/2R/反向 10 通道）再看新訊號
+     - 以「幣別+訊號時間」去重，已記錄的訊號不重複補
+     - since（ms）之前的訊號不補（清除紀錄後不把舊單補回來）
+     回傳本次新增筆數；trades 就地更新並依進場時間排序。 */
+  function backfill(trades, coin, bars, opts) {
+    opts = opts || {};
+    var windowBars = opts.windowBars || 180;
+    var since = opts.since || 0;
+    if (!bars || bars.length < 22) return 0;
+    var scanStart = Math.max(21, bars.length - windowBars);
+    var seen = {};
+    trades.forEach(function (t) { seen[t.coin + '@' + t.openedAt] = true; });
+    var added = 0;
+    for (var i = 10; i < bars.length; i++) {
+      var bar = bars[i], ts = bar[0];
+      var prev10 = bars.slice(i - 10, i);
+      var hi10 = Math.max.apply(null, prev10.map(function (b) { return b[2]; }));
+      var lo10 = Math.min.apply(null, prev10.map(function (b) { return b[3]; }));
+      trades.forEach(function (t) {
+        if (t.coin === coin && t.status === 'open') evaluate(t, bar, t.dir > 0 ? lo10 : hi10);
+      });
+      if (i < scanStart || ts <= since) continue;
+      var prev20 = bars.slice(i - 20, i);
+      var hi20 = Math.max.apply(null, prev20.map(function (b) { return b[2]; }));
+      var lo20 = Math.min.apply(null, prev20.map(function (b) { return b[3]; }));
+      var don = bar[4] > hi20 ? 1 : (bar[4] < lo20 ? -1 : 0);
+      if (don === 0 || seen[coin + '@' + ts]) continue;
+      var occupied = trades.some(function (t) {
+        return t.coin === coin && t.openedAt <= ts &&
+          (t.status === 'open' || (t.exitAt != null && ts < t.exitAt));
+      });
+      if (occupied) continue;
+      var trade = openTrade(coin, don, bar[4], atr14(bars, i), ts);
+      trade.backfilled = true;
+      trades.push(trade);
+      seen[coin + '@' + ts] = true;
+      added++;
+    }
+    trades.sort(function (a, b) { return a.openedAt - b.openedAt; });
+    return added;
+  }
+
   function load(storage) {
     try {
       var raw = storage.getItem(KEY);
@@ -69,7 +124,17 @@
     try { storage.setItem(KEY, JSON.stringify(trades)); } catch (e) { /* 隱私模式等存不了就略過 */ }
   }
 
-  var api = { KEY: KEY, openTrade: openTrade, evaluate: evaluate, stats: stats, load: load, save: save };
+  /* 清除紀錄時記下清除時間，之後回填只補清除之後的訊號 */
+  function clear(storage, now) {
+    save(storage, []);
+    try { storage.setItem(KEY + '-cleared', String(now || Date.now())); } catch (e) { /* 略過 */ }
+  }
+  function loadCleared(storage) {
+    try { return Number(storage.getItem(KEY + '-cleared')) || 0; } catch (e) { return 0; }
+  }
+
+  var api = { KEY: KEY, openTrade: openTrade, evaluate: evaluate, stats: stats, load: load, save: save,
+    backfill: backfill, atr14: atr14, clear: clear, loadCleared: loadCleared };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SignalPaper = api;
 })(typeof window !== 'undefined' ? window : globalThis);
