@@ -11,22 +11,20 @@
 <header>
   <h1>Signal Lab <span>報單實驗室</span></h1>
   <p class="tagline">先驗證、再報單。策略沒通過樣本外回測，就不發真實訊號。</p>
-  <p id="modeBadge" class="badge">讀取回測結果中…</p>
+  <p id="modeBadge" class="badge paper">模式：無可用策略 — Donchian 20 已於 2026-12-20 停用（近 30 天紙上期望值 −0.62R/筆，觸發停用條件），目前不發報單</p>
 </header>
 
 <main>
 <section id="signals">
-  <h2>目前訊號（BTC / ETH / SOL · 4h）</h2>
-  <p class="hint">即時抓 OKX 永續合約 K 線，在你的瀏覽器裡計算。抓不到資料時會誠實顯示無法連線，不會造假數字。</p>
+  <h2>市場狀態（BTC / ETH / SOL · 4h）— 無可用報單</h2>
+  <p class="hint">Donchian 20 已停用，下方數字僅供觀察市場狀態，不是進場訊號。即時抓 OKX 永續合約 K 線在瀏覽器計算；抓不到資料時會誠實顯示無法連線，不會造假數字。</p>
   <div id="signalGrid" class="grid"><p>載入中…</p></div>
   <p class="hint" id="signalTime"></p>
 </section>
 
 <section id="paper">
-  <h2>紙上交易追蹤（Donchian）</h2>
-  <p class="hint">開站時自動回填最近 30 天錯過的 Donchian 突破訊號，並記錄之後的新訊號（進場價、2×ATR 停損、2R 參考目標），
-  逐根 4h K 線檢查出場（停損 / 達 2R / 反向 10 通道）；不用剛好在訊號出現時開著網站。紀錄只存在這台裝置的瀏覽器，不上傳、不下真實單。
-  累積到 30 筆已平倉後看期望值：轉負就依停用條件停手檢討。</p>
+  <h2>紙上交易紀錄（Donchian 20，已停用）</h2>
+  <p class="hint">2026-12-20 停用：近 30 天紙上回填 29 筆、已平倉 26 筆期望值 −0.62R/筆，觸發停用條件。以下紀錄保留供查，不再新增訊號；既有持倉仍逐根 4h K 線判定出場。紀錄只存在這台裝置的瀏覽器，不上傳、不下真實單。</p>
   <div id="paperStats"><p>載入中…</p></div>
   <div id="paperTable"></div>
   <p class="hint"><button id="paperClear" type="button">清除紙上紀錄</button></p>
@@ -41,10 +39,18 @@
   過去績效不代表未來；樣本外為正也只是「值得紙上交易驗證」，不是獲利保證。</p>
 </section>
 
+<section id="candidates">
+  <h2>候選策略回測（未部署）</h2>
+  <p class="hint">Donchian 20 停用後測試的下一組候選，參數事前固定、扣費用與資金費率、樣本外切分 2025-03-05。
+  這裡只是回測報告，<strong>尚未部署、不是報單</strong>；通過門檻也只是「值得紙上驗證」，需使用者拍板才會上站。
+  一次測多組有過擬合風險，單看最好的一組會高估優勢。</p>
+  <div id="candTable"><p>載入中…</p></div>
+</section>
+
 <section id="rules">
   <h2>策略規則</h2>
   <ul>
-    <li><strong>Donchian 20 突破</strong>：4h 收盤突破前 20 根高點做多、跌破前 20 根低點做空；反向 10 根通道或 2×ATR 停損出場。</li>
+    <li><strong>Donchian 20 突破（已停用，2026-12-20）</strong>：4h 收盤突破前 20 根高點做多、跌破前 20 根低點做空；反向 10 根通道或 2×ATR 停損出場。</li>
     <li><strong>EMA 20/50 趨勢跟隨</strong>：快線上穿慢線做多、下穿做空；3×ATR 移動停損，反向交叉出場。</li>
     <li><strong>RSI 14 均值回歸</strong>：RSI &lt; 30 做多、&gt; 70 做空，回到 50 出場，2×ATR 停損。</li>
   </ul>

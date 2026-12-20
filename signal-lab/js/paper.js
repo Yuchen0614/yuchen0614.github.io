@@ -74,11 +74,13 @@
      - 同幣同時最多一筆持倉；先判定既有持倉出場（停損/2R/反向 10 通道）再看新訊號
      - 以「幣別+訊號時間」去重，已記錄的訊號不重複補
      - since（ms）之前的訊號不補（清除紀錄後不把舊單補回來）
+     - until（ms）之後的訊號不新增（策略停用後只判定既有持倉出場）
      回傳本次新增筆數；trades 就地更新並依進場時間排序。 */
   function backfill(trades, coin, bars, opts) {
     opts = opts || {};
     var windowBars = opts.windowBars || 180;
     var since = opts.since || 0;
+    var until = opts.until || Infinity;
     if (!bars || bars.length < 22) return 0;
     var scanStart = Math.max(21, bars.length - windowBars);
     var seen = {};
@@ -92,7 +94,7 @@
       trades.forEach(function (t) {
         if (t.coin === coin && t.status === 'open') evaluate(t, bar, t.dir > 0 ? lo10 : hi10);
       });
-      if (i < scanStart || ts <= since) continue;
+      if (i < scanStart || ts <= since || ts > until) continue;
       var prev20 = bars.slice(i - 20, i);
       var hi20 = Math.max.apply(null, prev20.map(function (b) { return b[2]; }));
       var lo20 = Math.min.apply(null, prev20.map(function (b) { return b[3]; }));

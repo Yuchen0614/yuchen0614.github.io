@@ -1,0 +1,346 @@
+{
+  "generated_at": "2026-12-20T04:15:24.859198+00:00",
+  "source": "OKX BTC/ETH/SOL-USDT-SWAP 4h perpetual candles",
+  "range": [
+    "2021-01-01",
+    "2026-12-20"
+  ],
+  "split_date": "2025-03-05",
+  "bars_per_coin": {
+    "BTC": 13075,
+    "ETH": 13075,
+    "SOL": 12938
+  },
+  "assumptions": {
+    "fee_per_side": 0.0005,
+    "slippage_per_side": 0.0005,
+    "funding_per_8h_cost": 0.0001,
+    "note": "參數事前固定；成本與切分沿用原回測。同時測 5 組有 多重測試過擬合風險，通過僅代表值得紙上驗證。"
+  },
+  "strategies": {
+    "donchian55": {
+      "name": "Donchian 55 突破（Turtle System 2，反向 20 通道或 2×ATR 停損）",
+      "in_sample": {
+        "trades": 391,
+        "win_rate": 0.2967,
+        "expectancy_r": 0.3355,
+        "profit_factor": 1.506,
+        "total_r": 131.17,
+        "max_drawdown_r": -39.07,
+        "avg_hours": 138.1,
+        "approx_annual_pct_at_1pct_risk": 36.73
+      },
+      "out_of_sample": {
+        "trades": 179,
+        "win_rate": 0.3017,
+        "expectancy_r": 0.079,
+        "profit_factor": 1.113,
+        "total_r": 14.15,
+        "max_drawdown_r": -32.69,
+        "avg_hours": 132.8,
+        "approx_annual_pct_at_1pct_risk": 8.17
+      },
+      "passed": true,
+      "per_coin_out": {
+        "BTC": {
+          "trades": 62,
+          "win_rate": 0.2581,
+          "expectancy_r": -0.1597,
+          "profit_factor": 0.797,
+          "total_r": -9.9,
+          "max_drawdown_r": -21.12,
+          "avg_hours": 124.9,
+          "approx_annual_pct_at_1pct_risk": -5.34
+        },
+        "ETH": {
+          "trades": 59,
+          "win_rate": 0.2712,
+          "expectancy_r": 0.126,
+          "profit_factor": 1.176,
+          "total_r": 7.44,
+          "max_drawdown_r": -12.94,
+          "avg_hours": 129.1,
+          "approx_annual_pct_at_1pct_risk": 4.21
+        },
+        "SOL": {
+          "trades": 58,
+          "win_rate": 0.3793,
+          "expectancy_r": 0.2864,
+          "profit_factor": 1.483,
+          "total_r": 16.61,
+          "max_drawdown_r": -11.12,
+          "avg_hours": 145.2,
+          "approx_annual_pct_at_1pct_risk": 9.66
+        }
+      },
+      "recent_30d": {
+        "trades": 8,
+        "win_rate": 0.25,
+        "expectancy_r": -0.1965,
+        "profit_factor": 0.692,
+        "total_r": -1.57,
+        "max_drawdown_r": -2.86,
+        "avg_hours": 79.5,
+        "approx_annual_pct_at_1pct_risk": -17.34
+      }
+    },
+    "donchian_vol": {
+      "name": "Donchian 20 突破＋波動率擴張過濾（ATR14>其50根均值）",
+      "in_sample": {
+        "trades": 440,
+        "win_rate": 0.3659,
+        "expectancy_r": 0.2917,
+        "profit_factor": 1.563,
+        "total_r": 128.34,
+        "max_drawdown_r": -14.6,
+        "avg_hours": 104.0,
+        "approx_annual_pct_at_1pct_risk": 35.81
+      },
+      "out_of_sample": {
+        "trades": 210,
+        "win_rate": 0.3048,
+        "expectancy_r": 0.1799,
+        "profit_factor": 1.315,
+        "total_r": 37.77,
+        "max_drawdown_r": -27.48,
+        "avg_hours": 90.3,
+        "approx_annual_pct_at_1pct_risk": 23.32
+      },
+      "passed": true,
+      "per_coin_out": {
+        "BTC": {
+          "trades": 77,
+          "win_rate": 0.2987,
+          "expectancy_r": 0.1273,
+          "profit_factor": 1.221,
+          "total_r": 9.8,
+          "max_drawdown_r": -8.55,
+          "avg_hours": 87.4,
+          "approx_annual_pct_at_1pct_risk": 5.59
+        },
+        "ETH": {
+          "trades": 65,
+          "win_rate": 0.3231,
+          "expectancy_r": 0.3038,
+          "profit_factor": 1.542,
+          "total_r": 19.74,
+          "max_drawdown_r": -9.57,
+          "avg_hours": 96.6,
+          "approx_annual_pct_at_1pct_risk": 11.58
+        },
+        "SOL": {
+          "trades": 68,
+          "win_rate": 0.2941,
+          "expectancy_r": 0.1209,
+          "profit_factor": 1.209,
+          "total_r": 8.22,
+          "max_drawdown_r": -9.36,
+          "avg_hours": 87.6,
+          "approx_annual_pct_at_1pct_risk": 4.67
+        }
+      },
+      "recent_30d": {
+        "trades": 13,
+        "win_rate": 0.1538,
+        "expectancy_r": -0.3977,
+        "profit_factor": 0.434,
+        "total_r": -5.17,
+        "max_drawdown_r": -5.63,
+        "avg_hours": 34.2,
+        "approx_annual_pct_at_1pct_risk": -46.54
+      }
+    },
+    "trend_pullback": {
+      "name": "EMA50/200 趨勢過濾＋RSI 回檔進場（RSI 穿回 40/60）",
+      "in_sample": {
+        "trades": 381,
+        "win_rate": 0.5039,
+        "expectancy_r": 0.0101,
+        "profit_factor": 1.019,
+        "total_r": 3.85,
+        "max_drawdown_r": -27.73,
+        "avg_hours": 50.7,
+        "approx_annual_pct_at_1pct_risk": 0.92
+      },
+      "out_of_sample": {
+        "trades": 179,
+        "win_rate": 0.4972,
+        "expectancy_r": 0.0448,
+        "profit_factor": 1.085,
+        "total_r": 8.02,
+        "max_drawdown_r": -14.61,
+        "avg_hours": 51.0,
+        "approx_annual_pct_at_1pct_risk": 4.55
+      },
+      "passed": true,
+      "per_coin_out": {
+        "BTC": {
+          "trades": 61,
+          "win_rate": 0.4754,
+          "expectancy_r": -0.0746,
+          "profit_factor": 0.867,
+          "total_r": -4.55,
+          "max_drawdown_r": -10.81,
+          "avg_hours": 52.5,
+          "approx_annual_pct_at_1pct_risk": -2.49
+        },
+        "ETH": {
+          "trades": 62,
+          "win_rate": 0.5,
+          "expectancy_r": 0.0502,
+          "profit_factor": 1.096,
+          "total_r": 3.12,
+          "max_drawdown_r": -5.85,
+          "avg_hours": 53.4,
+          "approx_annual_pct_at_1pct_risk": 1.74
+        },
+        "SOL": {
+          "trades": 56,
+          "win_rate": 0.5179,
+          "expectancy_r": 0.1688,
+          "profit_factor": 1.337,
+          "total_r": 9.45,
+          "max_drawdown_r": -6.67,
+          "avg_hours": 46.9,
+          "approx_annual_pct_at_1pct_risk": 5.39
+        }
+      },
+      "recent_30d": {
+        "trades": 6,
+        "win_rate": 0.8333,
+        "expectancy_r": 0.7549,
+        "profit_factor": 5.365,
+        "total_r": 4.53,
+        "max_drawdown_r": -1.04,
+        "avg_hours": 59.3,
+        "approx_annual_pct_at_1pct_risk": 73.1
+      }
+    },
+    "bollinger": {
+      "name": "Bollinger(20,2) 突破（回中軌出場，2×ATR 停損）",
+      "in_sample": {
+        "trades": 997,
+        "win_rate": 0.33,
+        "expectancy_r": 0.0875,
+        "profit_factor": 1.171,
+        "total_r": 87.26,
+        "max_drawdown_r": -37.84,
+        "avg_hours": 57.9,
+        "approx_annual_pct_at_1pct_risk": 23.13
+      },
+      "out_of_sample": {
+        "trades": 456,
+        "win_rate": 0.2654,
+        "expectancy_r": 0.0715,
+        "profit_factor": 1.123,
+        "total_r": 32.61,
+        "max_drawdown_r": -49.81,
+        "avg_hours": 52.6,
+        "approx_annual_pct_at_1pct_risk": 19.84
+      },
+      "passed": true,
+      "per_coin_out": {
+        "BTC": {
+          "trades": 152,
+          "win_rate": 0.2763,
+          "expectancy_r": 0.1163,
+          "profit_factor": 1.19,
+          "total_r": 17.68,
+          "max_drawdown_r": -18.19,
+          "avg_hours": 53.1,
+          "approx_annual_pct_at_1pct_risk": 10.31
+        },
+        "ETH": {
+          "trades": 152,
+          "win_rate": 0.2566,
+          "expectancy_r": 0.1386,
+          "profit_factor": 1.245,
+          "total_r": 21.07,
+          "max_drawdown_r": -19.44,
+          "avg_hours": 52.9,
+          "approx_annual_pct_at_1pct_risk": 12.4
+        },
+        "SOL": {
+          "trades": 152,
+          "win_rate": 0.2632,
+          "expectancy_r": -0.0403,
+          "profit_factor": 0.929,
+          "total_r": -6.13,
+          "max_drawdown_r": -22.49,
+          "avg_hours": 51.8,
+          "approx_annual_pct_at_1pct_risk": -3.35
+        }
+      },
+      "recent_30d": {
+        "trades": 22,
+        "win_rate": 0.1364,
+        "expectancy_r": -0.3826,
+        "profit_factor": 0.356,
+        "total_r": -8.42,
+        "max_drawdown_r": -8.84,
+        "avg_hours": 34.0,
+        "approx_annual_pct_at_1pct_risk": -63.93
+      }
+    },
+    "tsmom": {
+      "name": "時間序列動量 30 天（符號翻轉進場，3×ATR 移動停損）",
+      "in_sample": {
+        "trades": 449,
+        "win_rate": 0.3252,
+        "expectancy_r": 0.1851,
+        "profit_factor": 1.908,
+        "total_r": 83.1,
+        "max_drawdown_r": -11.11,
+        "avg_hours": 51.4,
+        "approx_annual_pct_at_1pct_risk": 21.92
+      },
+      "out_of_sample": {
+        "trades": 219,
+        "win_rate": 0.2785,
+        "expectancy_r": 0.0608,
+        "profit_factor": 1.252,
+        "total_r": 13.32,
+        "max_drawdown_r": -16.28,
+        "avg_hours": 37.9,
+        "approx_annual_pct_at_1pct_risk": 7.67
+      },
+      "passed": true,
+      "per_coin_out": {
+        "BTC": {
+          "trades": 74,
+          "win_rate": 0.3243,
+          "expectancy_r": 0.1314,
+          "profit_factor": 1.593,
+          "total_r": 9.72,
+          "max_drawdown_r": -4.05,
+          "avg_hours": 44.3,
+          "approx_annual_pct_at_1pct_risk": 5.54
+        },
+        "ETH": {
+          "trades": 65,
+          "win_rate": 0.2769,
+          "expectancy_r": 0.2132,
+          "profit_factor": 1.844,
+          "total_r": 13.86,
+          "max_drawdown_r": -7.85,
+          "avg_hours": 46.5,
+          "approx_annual_pct_at_1pct_risk": 7.99
+        },
+        "SOL": {
+          "trades": 80,
+          "win_rate": 0.2375,
+          "expectancy_r": -0.1283,
+          "profit_factor": 0.489,
+          "total_r": -10.26,
+          "max_drawdown_r": -15.75,
+          "avg_hours": 25.1,
+          "approx_annual_pct_at_1pct_risk": -5.54
+        }
+      },
+      "recent_30d": {
+        "trades": 0
+      }
+    }
+  },
+  "any_passed": true
+}

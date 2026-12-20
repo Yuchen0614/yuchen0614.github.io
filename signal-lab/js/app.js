@@ -8,14 +8,9 @@ fetch('data/backtest-results.json').then(function (r) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }).then(function (d) {
-  var passed = Object.keys(d.strategies).filter(function (k) { return d.strategies[k].passed; });
   var badge = $('modeBadge');
-  if (passed.length) {
-    badge.textContent = '模式：紙上交易驗證中（' + passed.length + ' 個策略通過樣本外門檻，先驗證再實盤）';
-  } else {
-    badge.textContent = '模式：驗證中／紙上交易 — 目前沒有策略通過樣本外驗證，不發真實報單';
-    badge.className = 'badge paper';
-  }
+  badge.textContent = '模式：無可用策略 — Donchian 20 已於 2026-12-20 停用（近 30 天紙上期望值 −0.62R/筆，觸發停用條件），目前不發報單';
+  badge.className = 'badge paper';
   $('btMeta').textContent = '資料：' + d.source + '，' + d.range[0] + ' ~ ' + d.range[1] +
     '；樣本內外切分日 ' + d.split_date + '（前 70% / 後 30%）。';
   var rows = Object.keys(d.strategies).map(function (k) {
@@ -105,7 +100,7 @@ function updatePaper(results) {
   results.forEach(function (r) {
     if (!r.bars || r.bars.length < 22) return;
     // 回填最近 30 天（180 根 4h）錯過的訊號並逐根判定出場；規則與即時訊號相同、自動去重
-    P.backfill(trades, r.coin, r.bars, { windowBars: 180, since: since });
+    P.backfill(trades, r.coin, r.bars, { windowBars: 180, since: since, until: Date.UTC(2026, 11, 19, 16, 0, 0) }); // Donchian 20 於 2026-12-20 停用，不再新增
   });
   P.save(window.localStorage, trades);
   renderPaper(trades);
@@ -121,7 +116,7 @@ function renderPaper(trades) {
         (st.last30ExpectancyR < 0 ? ' <span class="sig short">（轉負：依停用條件停手檢討）</span>' : '') : '') : '') +
     '</p>';
   if (!trades.length) {
-    $('paperTable').innerHTML = '<p class="hint">目前還沒有紙上單。開站時會自動回填最近 30 天的 Donchian 突破訊號，之後的新訊號也會自動記錄。</p>';
+    $('paperTable').innerHTML = '<p class="hint">目前還沒有紙上單。Donchian 20 已停用，不再新增訊號。</p>';
     return;
   }
   var rows = trades.slice().reverse().slice(0, 30).map(function (t) {
@@ -141,6 +136,26 @@ $('paperClear').addEventListener('click', function () {
     window.SignalPaper.clear(window.localStorage);
     renderPaper([]);
   }
+});
+
+
+/* ---------- 候選策略回測（未部署） ---------- */
+fetch('data/backtest-candidates.json').then(function (r) {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}).then(function (d) {
+  var rows = Object.keys(d.strategies).map(function (k) {
+    var s = d.strategies[k], o = s.out_of_sample;
+    return '<tr><td>' + s.name + '</td><td>' + o.trades + '</td><td>' + fmt(o.win_rate * 100, 1) +
+      '%</td><td>' + fmt(o.expectancy_r, 3) + 'R</td><td>' + fmt(o.profit_factor, 2) + '</td><td>' +
+      fmt(o.max_drawdown_r, 1) + 'R</td><td class="' + (s.passed ? 'pass' : 'fail') + '">' +
+      (s.passed ? '通過（未部署）' : '未通過') + '</td></tr>';
+  }).join('');
+  $('candTable').innerHTML = '<table><thead><tr><th>候選策略</th><th>樣本外交易數</th><th>勝率</th>' +
+    '<th>期望值</th><th>獲利因子</th><th>最大回撤</th><th>判定</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p class="hint">資料 ' + d.range[0] + ' ~ ' + d.range[1] + '，切分 ' + d.split_date + '。未部署、不是報單。</p>';
+}).catch(function (e) {
+  $('candTable').innerHTML = '<p class="hint">候選回測報告尚未產生。</p>';
 });
 
 /* ---------- 倉位計算器 ---------- */
